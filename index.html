@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bidi Form Lab</title>
+<meta name="claude:search" content="An interactive bilingual form lab that switches between Arabic right-to-left and English left-to-right without losing what was typed. Fill in name, email, mobile, an Egyptian pound amount, a date and notes, load mixed Arabic and English samples, pick Arabic-Indic or Latin digits, and watch a live preview isolate each value with bdi. Black and white with a mint band, like a form validation playground or RTL test page.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="wrap">
+  <div class="band top">
+    <div class="intro">
+      <h1 data-i18n="title">مختبر الفورم ثنائي الاتجاه</h1>
+      <p data-i18n="subtitle">جرّب فورم بيشتغل صح بالعربي (RTL) والإنجليزي (LTR)، حتى لو الحقل الواحد فيه عربي وإنجليزي وأرقام.</p>
+    </div>
+    <div class="controls">
+      <button type="button" id="lang" class="btn ghost" aria-label="Switch to English"><span lang="en" dir="ltr">English</span></button>
+      <fieldset class="seg">
+        <legend data-i18n="digits">شكل الأرقام</legend>
+        <label><input type="radio" name="nu" value="arab" checked><span lang="ar">١٢٣</span></label>
+        <label><input type="radio" name="nu" value="latn"><span lang="en">123</span></label>
+      </fieldset>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card examples" aria-labelledby="ex-h">
+    <h2 id="ex-h" data-i18n="examples">أمثلة جاهزة</h2>
+    <div class="chips">
+      <button type="button" class="chip" data-ex="mixed">«<bdi>أحمد Ali</bdi>» ومبلغ <bdi>١٬٢٥٠٫٥٠</bdi></button>
+      <button type="button" class="chip" data-ex="latin">«<bdi>Sara محمود</bdi>» ومبلغ <bdi>1,250.50</bdi></button>
+      <button type="button" class="chip" data-ex="bad">بيانات غلط عشان تشوف الأخطاء</button>
+    </div>
+    <p class="note" data-i18n="fakeNote">كل الأمثلة بيانات وهمية. الصفحة مش بتبعت ولا بتخزن أي حاجة بتكتبها.</p>
+  </section>
+
+  <form id="f" class="card" novalidate autocomplete="off">
+    <div id="summary" class="summary" role="alert" tabindex="-1" hidden></div>
+
+    <div class="field">
+      <label for="name" data-i18n="name">الاسم</label>
+      <input id="name" type="text" dir="auto" maxlength="80" enterkeyhint="next" aria-describedby="name-hint name-err">
+      <p class="hint" id="name-hint"><span data-i18n="nameHint">اتجاهه تلقائي <code dir="ltr">dir="auto"</code>: بياخد اتجاه أول حرف تكتبه.</span> <span class="dirtag" id="name-dir"></span></p>
+      <p class="err" id="name-err" hidden></p>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="email" data-i18n="email">الإيميل</label>
+        <input id="email" type="email" dir="ltr" inputmode="email" spellcheck="false" autocapitalize="off" enterkeyhint="next" aria-describedby="email-hint email-err">
+        <p class="hint" id="email-hint" data-i18n="emailHint">دايمًا من الشمال لليمين <code dir="ltr">dir="ltr"</code>.</p>
+        <p class="err" id="email-err" hidden></p>
+      </div>
+      <div class="field">
+        <label for="phone" data-i18n="phone">رقم الموبايل</label>
+        <input id="phone" type="tel" dir="ltr" inputmode="tel" enterkeyhint="next" aria-describedby="phone-hint phone-err">
+        <p class="hint" id="phone-hint" data-i18n="phoneHint"></p>
+        <p class="err" id="phone-err" hidden></p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="amount" data-i18n="amount">المبلغ بالجنيه المصري</label>
+        <div class="affix">
+          <input id="amount" type="text" dir="ltr" inputmode="decimal" enterkeyhint="next" aria-describedby="amount-cur amount-hint amount-err">
+          <span id="amount-cur" class="cur" data-i18n="currency">ج.م</span>
+        </div>
+        <p class="hint" id="amount-hint" data-i18n="amountHint">ينفع ١٬٢٥٠٫٥٠ أو 1,250.50، ولحد رقمين بعد العلامة العشرية.</p>
+        <p class="err" id="amount-err" hidden></p>
+      </div>
+      <div class="field">
+        <label for="date" data-i18n="date">التاريخ</label>
+        <input id="date" type="date" dir="ltr" aria-describedby="date-hint date-err">
+        <p class="hint" id="date-hint" data-i18n="dateHint">شكل منتقي التاريخ بيتبع لغة المتصفح، والمعاينة بتتنسق بـ Intl.</p>
+        <p class="err" id="date-err" hidden></p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="notes" data-i18n="notes">ملاحظات (اختياري)</label>
+      <textarea id="notes" dir="auto" rows="4" maxlength="500" aria-describedby="notes-hint notes-count"></textarea>
+      <p class="hint" id="notes-hint"><span data-i18n="notesHint">اتجاهها تلقائي زي الاسم.</span> <span class="dirtag" id="notes-dir"></span></p>
+      <p class="hint count" id="notes-count" aria-live="polite"></p>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn" data-i18n="check">راجع البيانات</button>
+      <button type="reset" class="btn ghost" data-i18n="reset">امسح الكل</button>
+    </div>
+    <p id="status" class="status" role="status"></p>
+  </form>
+
+  <section class="card preview" aria-labelledby="pv-h">
+    <h2 id="pv-h" data-i18n="preview">المعاينة</h2>
+    <p class="note" data-i18n="previewNote">كل قيمة معزولة جوه <code dir="ltr">&lt;bdi&gt;</code> فبتاخد اتجاهها من غير ما تلخبط اللي حواليها.</p>
+    <dl id="pv"></dl>
+
+    <h3 data-i18n="sentenceH">جملة فيها كل القيم</h3>
+    <p class="cap good-cap" data-i18n="withBdi">مع bdi</p>
+    <p id="good" class="sentence"></p>
+    <label class="check"><input type="checkbox" id="cmp"><span data-i18n="showBroken">اعرض نفس الجملة من غير عزل</span></label>
+    <div id="badbox" hidden>
+      <p class="cap bad-cap" data-i18n="withoutBdi">من غير bdi</p>
+      <p id="bad" class="sentence bad"></p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p data-i18n="foot">Bidi Form Lab: HTML وCSS وJavaScript بس، من غير مكتبات ومن غير إرسال.</p>
+</footer>
+
+<noscript><p class="wrap">الصفحة محتاجة JavaScript للمعاينة. This page needs JavaScript for the preview.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
